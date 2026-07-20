@@ -32,6 +32,7 @@ import Forms from "./components/Forms";
 import ReportView from "./components/ReportView";
 import DataGuruManager from "./components/DataGuruManager";
 import DataMapelManager from "./components/DataMapelManager";
+import AdminDashboard from "./components/AdminDashboard";
 
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(false);
@@ -311,6 +312,20 @@ export default function App() {
 
     switch (activeTab) {
       case "dashboard":
+        if (user.role === "Administrator") {
+          return (
+            <AdminDashboard
+              user={user}
+              guruList={guruList}
+              izinList={izinList}
+              mapelList={mapelList}
+              onNavigate={(tabId) => setActiveTab(tabId)}
+              onOpenMailbox={() => setShowMailbox(true)}
+              onNotify={showToast}
+              onRefreshAllData={fetchAllData}
+            />
+          );
+        }
         return <StatsPanel guruList={guruList} izinList={izinList} jadwalList={jadwalList} />;
 
       case "beranda":
