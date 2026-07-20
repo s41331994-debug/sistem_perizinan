@@ -1,7 +1,7 @@
 export interface Guru {
   NIP: string;
   Nama: string;
-  Unit: "SMP" | "SMA" | "TMMIA";
+  Unit: "SMP" | "SMA" | "TMMIA" | "Pondok";
   NoHP: string;
   Email: string;
   IsPiket: boolean;
@@ -33,7 +33,7 @@ export interface Izin {
   Tanggal: string;
   Hari: string;
   NIP: string;
-  Unit: "SMP" | "SMA" | "TMMIA";
+  Unit: "SMP" | "SMA" | "TMMIA" | "Pondok";
   JenisIzin: "Izin Sakit" | "Izin Kedinasan" | "Izin Pribadi";
   Alasan: string;
   Status: "Draft" | "Menunggu Persetujuan" | "Disetujui" | "Ditolak" | "Selesai";
@@ -47,6 +47,8 @@ export interface GuruPengganti {
   JamKe: number;
   NIPOriginal: string;
   NIPPengganti: string;
+  KodeKelas: string;
+  KodeMapel: string;
   Materi: string;
   Tugas: string;
   HalamanBuku: string;

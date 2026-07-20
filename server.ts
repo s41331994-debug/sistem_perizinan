@@ -302,6 +302,8 @@ async function startServer() {
       JamKe: sub.JamKe,
       NIPOriginal: permit.NIP,
       NIPPengganti: sub.NIPPengganti,
+      KodeKelas: sub.KodeKelas || "",
+      KodeMapel: sub.KodeMapel || "",
       Materi: sub.Materi,
       Tugas: sub.Tugas,
       HalamanBuku: sub.HalamanBuku,

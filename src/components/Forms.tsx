@@ -131,24 +131,35 @@ export default function Forms({ user, onNotify, onSuccess }: Props) {
   };
 
   // When a class schedule slot is checked/unchecked
-  const handlePeriodCheckboxChange = async (schedule: Jadwal, isChecked: boolean) => {
-    const jam = schedule.JamKe;
+  const handlePeriodCheckboxChange = async (jam: number, isChecked: boolean) => {
     setSelectedPeriods((prev) => ({ ...prev, [jam]: isChecked }));
 
     if (isChecked) {
-      // Find Mapel Name
-      const mapelObj = mapelList.find((m) => m.KodeMapel === schedule.KodeMapel);
-      const mapelName = mapelObj ? mapelObj.NamaMapel : schedule.KodeMapel;
+      // Look up if there's a schedule for this Jam on that day
+      const matchingSchedule = teacherSchedule.find((s) => s.JamKe === jam);
+      
+      let defaultMapelCode = "";
+      let defaultMapelName = "";
+      let defaultKelasCode = "";
+      let defaultKelasName = "";
+
+      if (matchingSchedule) {
+        defaultMapelCode = matchingSchedule.KodeMapel;
+        const mapelObj = mapelList.find((m) => m.KodeMapel === matchingSchedule.KodeMapel);
+        defaultMapelName = mapelObj ? mapelObj.NamaMapel : matchingSchedule.KodeMapel;
+        defaultKelasCode = matchingSchedule.KodeKelas;
+        defaultKelasName = matchingSchedule.KodeKelas.replace("SMP-", "").replace("SMA-", "");
+      }
 
       // Initialize period details
       setPeriodDetails((prev) => ({
         ...prev,
         [jam]: {
           JamKe: jam,
-          KodeMapel: schedule.KodeMapel,
-          NamaMapel: mapelName,
-          KodeKelas: schedule.KodeKelas,
-          NamaKelas: schedule.KodeKelas.replace("SMP-", "Kelas ").replace("SMA-", "Kelas "),
+          KodeMapel: defaultMapelCode,
+          NamaMapel: defaultMapelName,
+          KodeKelas: defaultKelasCode,
+          NamaKelas: defaultKelasName,
           NIPPengganti: "",
           Materi: "",
           Tugas: "",
@@ -279,6 +290,14 @@ export default function Forms({ user, onNotify, onSuccess }: Props) {
       const detail = periodDetails[jam];
       if (!detail.NIPPengganti) {
         onNotify(`Harap tunjuk Guru Pengganti pada Jam Ke-${jam}.`, "error");
+        return;
+      }
+      if (!detail.NamaMapel || !detail.NamaMapel.trim()) {
+        onNotify(`Harap isi Mata Pelajaran pada Jam Ke-${jam}.`, "error");
+        return;
+      }
+      if (!detail.NamaKelas || !detail.NamaKelas.trim()) {
+        onNotify(`Harap isi Kelas pada Jam Ke-${jam}.`, "error");
         return;
       }
       if (!detail.Materi.trim() || !detail.Tugas.trim() || !detail.Instruksi.trim()) {
@@ -489,54 +508,49 @@ export default function Forms({ user, onNotify, onSuccess }: Props) {
               <AlertCircle className="w-4.5 h-4.5 shrink-0" />
               <span>Harap pilih tanggal di atas terlebih dahulu untuk memuat jadwal mengajar.</span>
             </div>
-          ) : loadingSchedule ? (
-            <div className="flex items-center space-x-2 py-4 justify-center text-slate-500 font-mono text-xs">
-              <Loader className="w-4 h-4 animate-spin text-teal-500" />
-              <span>Menyelaraskan dengan Jadwal Mengajar...</span>
-            </div>
-          ) : teacherSchedule.length === 0 ? (
-            <div className="flex items-center space-x-2 text-xs text-slate-500 bg-slate-50 dark:bg-slate-700/50 p-4.5 rounded-xl border border-slate-100 dark:border-slate-700/60">
-              <AlertCircle className="w-4.5 h-4.5 shrink-0" />
-              <span>Anda tidak memiliki jadwal mengajar pada hari {formData.Hari}.</span>
-            </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {teacherSchedule.map((sch) => {
-                const mapelObj = mapelList.find((m) => m.KodeMapel === sch.KodeMapel);
-                const mapelName = mapelObj ? mapelObj.NamaMapel : sch.KodeMapel;
-                const isChecked = !!selectedPeriods[sch.JamKe];
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((jam) => {
+                const isChecked = !!selectedPeriods[jam];
+                const matchingSchedule = teacherSchedule.find((s) => s.JamKe === jam);
+                const mapelObj = matchingSchedule ? mapelList.find((m) => m.KodeMapel === matchingSchedule.KodeMapel) : null;
+                const mapelName = mapelObj ? mapelObj.NamaMapel : matchingSchedule?.KodeMapel;
+                const classLabel = matchingSchedule?.KodeKelas.replace("SMP-", "SMP ").replace("SMA-", "SMA ");
 
                 return (
                   <div
-                    key={sch.IdJadwal}
-                    className={`p-4 rounded-xl border transition-all ${
+                    key={jam}
+                    onClick={() => handlePeriodCheckboxChange(jam, !isChecked)}
+                    className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between cursor-pointer select-none ${
                       isChecked
-                        ? "bg-teal-50/40 dark:bg-teal-950/20 border-teal-200 dark:border-teal-900/50"
-                        : "bg-white dark:bg-slate-800/40 border-slate-100 dark:border-slate-700/40"
+                        ? "bg-teal-50/70 dark:bg-teal-950/20 border-teal-300 dark:border-teal-800"
+                        : "bg-white dark:bg-slate-800/40 border-slate-200 dark:border-slate-700 hover:border-slate-300"
                     }`}
                   >
-                    <label className="flex items-start space-x-3 cursor-pointer">
+                    <div className="flex items-start space-x-2.5 h-full">
                       <input
                         type="checkbox"
                         checked={isChecked}
-                        id={`schedule-checkbox-${sch.JamKe}`}
-                        onChange={(e) => handlePeriodCheckboxChange(sch, e.target.checked)}
-                        className="mt-1 rounded text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer"
+                        id={`schedule-checkbox-${jam}`}
+                        onChange={(e) => e.stopPropagation()} // Click handled by parent div
+                        className="mt-0.5 rounded text-teal-600 focus:ring-teal-500 w-4 h-4 cursor-pointer"
                       />
-                      <div className="flex-1">
-                        <div className="flex justify-between items-center">
-                          <span className="text-xs font-bold text-slate-900 dark:text-white">
-                            Jam Ke-{sch.JamKe}
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                          Jam Ke-{jam}
+                        </span>
+                        {matchingSchedule ? (
+                          <div className="mt-1 text-[10px] text-teal-600 dark:text-teal-400 leading-tight">
+                            <span className="font-semibold block truncate" title={mapelName}>{mapelName}</span>
+                            <span className="font-mono text-[9px] text-slate-400 dark:text-slate-500 block">{classLabel}</span>
+                          </div>
+                        ) : (
+                          <span className="text-[9px] text-slate-400 dark:text-slate-500 mt-1 block">
+                            (Manual)
                           </span>
-                          <span className="text-[10px] font-mono bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded text-slate-500 dark:text-slate-400 font-bold">
-                            {sch.KodeKelas.replace("SMP-", "SMP ").replace("SMA-", "SMA ")}
-                          </span>
-                        </div>
-                        <h4 className="text-xs font-medium text-slate-700 dark:text-slate-300 mt-1">
-                          {mapelName}
-                        </h4>
+                        )}
                       </div>
-                    </label>
+                    </div>
                   </div>
                 );
               })}
@@ -582,7 +596,7 @@ export default function Forms({ user, onNotify, onSuccess }: Props) {
                     >
                       <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-3">
                         <span className="text-xs font-extrabold text-teal-600 dark:text-teal-400 font-mono bg-teal-50 dark:bg-teal-950/40 px-2.5 py-1 rounded-lg">
-                          DETAIL JAM KE-{jam} ({detail.NamaKelas} - {detail.NamaMapel})
+                          DETAIL JAM KE-{jam} {detail.NamaKelas && `(${detail.NamaKelas})`}
                         </span>
 
                         {/* Substitute Teacher Dropdown Lookup */}
@@ -617,6 +631,45 @@ export default function Forms({ user, onNotify, onSuccess }: Props) {
                               ))}
                             </select>
                           )}
+                        </div>
+                      </div>
+
+                      {/* Manual Subject and Class Inputs */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 bg-teal-50/20 dark:bg-teal-950/10 p-3 rounded-xl border border-teal-100/30">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] uppercase font-mono font-bold text-slate-500 dark:text-slate-400">
+                            Mata Pelajaran <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            id={`input-mapel-manual-${jam}`}
+                            placeholder="Tulis mata pelajaran secara manual..."
+                            value={detail.NamaMapel}
+                            onChange={(e) => {
+                              handlePeriodDetailChange(jam, "NamaMapel", e.target.value);
+                              handlePeriodDetailChange(jam, "KodeMapel", e.target.value);
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold"
+                          />
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] uppercase font-mono font-bold text-slate-500 dark:text-slate-400">
+                            Kelas (Contoh: XA, XB, XC) <span className="text-rose-500">*</span>
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            id={`input-kelas-manual-${jam}`}
+                            placeholder="Tulis kelas secara manual (pisahkan dengan koma)"
+                            value={detail.NamaKelas}
+                            onChange={(e) => {
+                              handlePeriodDetailChange(jam, "NamaKelas", e.target.value);
+                              handlePeriodDetailChange(jam, "KodeKelas", e.target.value);
+                            }}
+                            className="w-full px-2.5 py-1.5 border border-slate-200 dark:border-slate-600 rounded-lg text-xs bg-white dark:bg-slate-700 text-slate-900 dark:text-white font-semibold"
+                          />
                         </div>
                       </div>
 

@@ -20,7 +20,8 @@ import {
   MessageSquare,
   Bookmark,
   BellRing,
-  Printer
+  Printer,
+  Users
 } from "lucide-react";
 import { SessionUser, Izin, Guru, Mapel, Kelas, Jadwal, Approval, SimulatedEmail } from "./types";
 import Navbar from "./components/Navbar";
@@ -29,6 +30,8 @@ import DatabaseTablesViewer from "./components/DatabaseTablesViewer";
 import GASSourcesViewer from "./components/GASSourcesViewer";
 import Forms from "./components/Forms";
 import ReportView from "./components/ReportView";
+import DataGuruManager from "./components/DataGuruManager";
+import DataMapelManager from "./components/DataMapelManager";
 
 export default function App() {
   const [darkMode, setDarkMode] = useState<boolean>(false);
@@ -293,7 +296,9 @@ export default function App() {
     }
 
     if (user.role === "Administrator") {
-      tabs.push({ id: "database", label: "Database Sheets", icon: Database });
+      tabs.push({ id: "data_guru", label: "Data Guru", icon: Users });
+      tabs.push({ id: "data_mapel", label: "Mata Pelajaran", icon: BookOpen });
+      tabs.push({ id: "database", label: "Kelola Database (KBM)", icon: Database });
       tabs.push({ id: "exporter", label: "Ekspor GAS", icon: Terminal });
     }
 
@@ -325,7 +330,7 @@ export default function App() {
                 <span className="text-xs font-mono text-teal-300 font-extrabold uppercase tracking-widest">
                   Assalamu'alaikum Wr. Wb.
                 </span>
-                <h2 className="text-xl font-bold mt-1">Ustadz/ah {user.teacher?.Nama || user.username}</h2>
+                <h2 className="text-xl font-bold mt-1">Ustadz/ah {user.teacher?.Nama || (user.username === "admin" ? "Ustadz Mursyid Anwar, M.Pd." : user.username)}</h2>
                 <p className="text-xs text-slate-300 mt-1 max-w-xl">
                   Selamat datang di Sistem Informasi Perizinan Guru Pondok Modern Al Ghozali. Silakan ajukan izin KBM dan tunjuk guru pengganti jika Anda berhalangan hadir mengajar.
                 </p>
@@ -1148,6 +1153,12 @@ export default function App() {
           </div>
         );
 
+      case "data_guru":
+        return <DataGuruManager onNotify={showToast} onRefreshAllData={fetchAllData} />;
+
+      case "data_mapel":
+        return <DataMapelManager onNotify={showToast} onRefreshAllData={fetchAllData} />;
+
       case "laporan":
         return <ReportView izinList={izinList} guruList={guruList} mapelList={mapelList} />;
 
@@ -1324,8 +1335,8 @@ export default function App() {
                   onClick={() => handleQuickLogin("admin", "Administrator")}
                   className="p-2 border border-slate-100 dark:border-slate-700/60 hover:bg-slate-50 dark:hover:bg-slate-700/40 rounded-xl text-left cursor-pointer transition-all flex flex-col col-span-2"
                 >
-                  <span className="font-bold text-slate-800 dark:text-slate-200 leading-none text-center">Administrator Full Access</span>
-                  <span className="text-[8px] text-slate-400 font-mono mt-0.5 text-center">Role: Admin</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 leading-none text-center">Mursyid Anwar, M.Pd.</span>
+                  <span className="text-[8px] text-slate-400 font-mono mt-0.5 text-center">Role: Administrator</span>
                 </button>
               </div>
             </div>

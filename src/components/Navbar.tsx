@@ -78,7 +78,7 @@ export default function Navbar({
                 <Shield className="w-4 h-4 text-teal-400" />
                 <div className="text-left">
                   <span className="text-xs font-semibold block leading-none text-white">
-                    {user.teacher ? user.teacher.Nama.split(",")[0] : user.username}
+                    {user.teacher ? user.teacher.Nama.split(",")[0] : (user.username === "admin" ? "Mursyid Anwar" : user.username)}
                   </span>
                   <span className="text-[9px] text-teal-400 font-mono block tracking-wider uppercase mt-0.5">
                     {user.role}
@@ -155,7 +155,7 @@ export default function Navbar({
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs text-slate-400 font-mono uppercase">{user.role}</span>
               <span className="text-sm font-semibold text-white">
-                {user.teacher ? user.teacher.Nama.split(",")[0] : user.username}
+                {user.teacher ? user.teacher.Nama.split(",")[0] : (user.username === "admin" ? "Mursyid Anwar" : user.username)}
               </span>
             </div>
             <button

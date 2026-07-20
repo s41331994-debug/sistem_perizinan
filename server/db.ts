@@ -26,7 +26,7 @@ if (!fs.existsSync(UPLOAD_DIR)) {
 export interface Guru {
   NIP: string;
   Nama: string;
-  Unit: "SMP" | "SMA" | "TMMIA";
+  Unit: "SMP" | "SMA" | "TMMIA" | "Pondok";
   NoHP: string;
   Email: string;
   IsPiket: boolean;
@@ -58,7 +58,7 @@ export interface Izin {
   Tanggal: string; // YYYY-MM-DD
   Hari: string;
   NIP: string;
-  Unit: "SMP" | "SMA" | "TMMIA";
+  Unit: "SMP" | "SMA" | "TMMIA" | "Pondok";
   JenisIzin: "Izin Sakit" | "Izin Kedinasan" | "Izin Pribadi";
   Alasan: string;
   Status: "Draft" | "Menunggu Persetujuan" | "Disetujui" | "Ditolak" | "Selesai";
@@ -72,6 +72,8 @@ export interface GuruPengganti {
   JamKe: number;
   NIPOriginal: string;
   NIPPengganti: string; // NIP of substitute
+  KodeKelas: string;
+  KodeMapel: string;
   Materi: string;
   Tugas: string;
   HalamanBuku: string;
@@ -120,6 +122,7 @@ export interface DatabaseSchema {
 
 const INITIAL_DATABASE: DatabaseSchema = {
   DATA_GURU: [
+    { NIP: "19780315007", Nama: "Ustadz Mursyid Anwar, M.Pd.", Unit: "Pondok", NoHP: "081234567899", Email: "mursyid.anwar@alghozali.sch.id", IsPiket: false },
     { NIP: "19800115001", Nama: "Ustadz Ahmad Fauzi, M.Pd.", Unit: "SMA", NoHP: "081234567890", Email: "ahmad.fauzi@alghozali.sch.id", IsPiket: false },
     { NIP: "19850420002", Nama: "Ustadzah Fatimah Azzahra, S.Si.", Unit: "SMP", NoHP: "081234567891", Email: "fatimah.zahra@alghozali.sch.id", IsPiket: false },
     { NIP: "19900910003", Nama: "Ustadz Ihsan Kamil, Lc.", Unit: "TMMIA", NoHP: "081234567892", Email: "ihsan.kamil@alghozali.sch.id", IsPiket: false },
@@ -220,6 +223,8 @@ const INITIAL_DATABASE: DatabaseSchema = {
       JamKe: 1,
       NIPOriginal: "19850420002",
       NIPPengganti: "19880707005",
+      KodeKelas: "SMP-7A",
+      KodeMapel: "IPA-02",
       Materi: "Suhu dan Kalor",
       Tugas: "Mengerjakan latihan soal halaman 45 No. 1-5",
       HalamanBuku: "45-46",
@@ -231,6 +236,8 @@ const INITIAL_DATABASE: DatabaseSchema = {
       JamKe: 1,
       NIPOriginal: "19800115001",
       NIPPengganti: "19920211004",
+      KodeKelas: "SMA-11A",
+      KodeMapel: "MTK-01",
       Materi: "Persamaan Kuadrat",
       Tugas: "Latihan Soal Sub-bab 2.3",
       HalamanBuku: "72",
@@ -242,6 +249,8 @@ const INITIAL_DATABASE: DatabaseSchema = {
       JamKe: 2,
       NIPOriginal: "19800115001",
       NIPPengganti: "19920211004",
+      KodeKelas: "SMA-11A",
+      KodeMapel: "MTK-01",
       Materi: "Fungsi Kuadrat",
       Tugas: "Menggambar grafik fungsi kuadrat di buku milimeter blok",
       HalamanBuku: "75",
@@ -257,7 +266,7 @@ const INITIAL_DATABASE: DatabaseSchema = {
     { IdLog: "L-005", Timestamp: "2026-07-19T06:00:00.000Z", User: "ahmad", Activity: "Pengajuan Izin", Details: "Mengajukan Izin Pribadi untuk tanggal 2026-07-19" }
   ],
   DATA_USER: [
-    { Username: "admin", PasswordRaw: "admin123", NIP: "-", Role: "Administrator", Email: "admin@alghozali.sch.id" },
+    { Username: "admin", PasswordRaw: "admin123", NIP: "19780315007", Role: "Administrator", Email: "mursyid.anwar@alghozali.sch.id" },
     { Username: "ahmad", PasswordRaw: "guru123", NIP: "19800115001", Role: "Guru", Email: "ahmad.fauzi@alghozali.sch.id" },
     { Username: "fatimah", PasswordRaw: "guru123", NIP: "19850420002", Role: "Guru", Email: "fatimah.zahra@alghozali.sch.id" },
     { Username: "ihsan", PasswordRaw: "guru123", NIP: "19900910003", Role: "Guru", Email: "ihsan.kamil@alghozali.sch.id" },
